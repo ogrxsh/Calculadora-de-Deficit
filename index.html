@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
   <title>Controle de Déficit &amp; Proteína</title>
   <style>
     :root {
@@ -550,7 +551,10 @@
           row.querySelector("button").onclick = () => {
             day.items.splice(idx, 1);
             saveState();
-            render();
+            if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    render();
           };
           listEl.appendChild(row);
         });
@@ -625,7 +629,10 @@
         item.querySelector("button").onclick = () => {
           state.presets.splice(idx, 1);
           saveState(true);
-          render();
+          if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    render();
         };
         mpList.appendChild(item);
       });
@@ -637,7 +644,10 @@
       const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       day.items.push({ name, kcal: Number(kcal) || 0, prot: Number(prot) || 0, time });
       saveState(true);
-      render();
+      if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    render();
     }
 
     function escapeHtml(str) {
@@ -667,7 +677,10 @@
         const day = getDayData(selectedDate);
         day.steps = Number(ch.dataset.steps);
         saveState();
-        render();
+        if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    render();
       };
     });
 
@@ -675,7 +688,10 @@
       const day = getDayData(selectedDate);
       day.steps = Math.max(0, Number(e.target.value) || 0);
       saveState();
-      render();
+      if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    render();
     };
 
     document.querySelectorAll("#workoutChips .chip").forEach(ch => {
@@ -683,7 +699,10 @@
         const day = getDayData(selectedDate);
         day.workout = ch.dataset.workout;
         saveState();
-        render();
+        if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    render();
       };
     });
 
@@ -707,7 +726,10 @@
       if (pg >= 0) state.profile.protGoal = pg;
 
       saveState(true);
-      render();
+      if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    render();
     };
 
     document.getElementById("addPresetBtn").onclick = () => {
@@ -723,7 +745,10 @@
       document.getElementById("newPresetKcal").value = "";
       document.getElementById("newPresetProt").value = "";
       saveState(true);
-      render();
+      if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    render();
     };
 
     document.getElementById("exportBtn").onclick = () => {
@@ -746,7 +771,10 @@
           if (imported && imported.profile && imported.days) {
             state = imported;
             saveState(true);
-            render();
+            if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    render();
           } else {
             showToast("Arquivo inválido");
           }
@@ -767,6 +795,9 @@
       };
     });
 
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
     render();
   </script>
 </body>
