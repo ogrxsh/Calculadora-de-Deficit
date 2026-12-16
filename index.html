@@ -19,6 +19,7 @@
       --accent-green: #32D74B;
       --accent-orange: #FF9F0A;
       --accent-blue: #0A84FF;
+      --accent-red: #FF453A;
       --macro-carb: #BF5AF2;
       --macro-fat: #FF453A;
       --macro-prot: #FFD60A;
@@ -35,7 +36,7 @@
       background-color: var(--bg-canvas);
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      padding: 16px;
+      padding: 16px 16px 84px;
       max-width: 480px;
       margin: 0 auto;
       line-height: 1.35;
@@ -105,7 +106,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .card-title {
@@ -113,56 +114,57 @@
       font-weight: 700;
     }
 
-    .cal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
+    .card-subtitle {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-green);
     }
 
-    .cal-main-number {
-      font-size: 40px;
-      font-weight: 800;
-      letter-spacing: -1px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .cal-unit {
-      font-size: 15px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .cal-targets {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .target-row {
-      display: flex;
-      align-items: center;
+    /* Placar Gasto Total & Déficit */
+    .balance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .balance-box {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+
+    .balance-label {
+      font-size: 11px;
       color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .balance-val {
+      font-size: 18px;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
 
-    .target-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--bg-pill);
+    .balance-val span {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .tdee-edit {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      color: var(--text-primary);
+      gap: 4px;
+      cursor: pointer;
     }
 
+    /* Barra de Progresso One UI */
     .progress-wrapper {
       position: relative;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .progress-track {
@@ -211,6 +213,7 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Macros */
     .macro-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -276,33 +279,44 @@
     .seg-fat { background: var(--macro-fat); transition: width 0.3s ease; }
     .seg-prot { background: var(--macro-prot); transition: width 0.3s ease; }
 
-    .quick-presets {
-      display: flex;
+    /* Atalhos 2 colunas (Estilo seu painel anterior + One UI) */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
+      margin-bottom: 14px;
     }
-    .quick-presets::-webkit-scrollbar { display: none; }
 
-    .preset-chip {
-      background: var(--bg-pill);
-      color: var(--text-primary);
+    .preset-card {
+      background: var(--bg-subcard);
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 8px 12px;
-      font-size: 12px;
-      white-space: nowrap;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: left;
+      color: var(--text-primary);
       cursor: pointer;
-      flex-shrink: 0;
     }
-    .preset-chip:active { opacity: 0.7; }
+    .preset-card:active {
+      background: #2C2C2E;
+    }
 
+    .preset-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .preset-meta {
+      font-size: 11px;
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    /* Lista de Refeições */
     .meal-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .meal-item {
@@ -347,6 +361,7 @@
       padding: 4px;
     }
 
+    /* Formulário Avulso */
     .add-form {
       display: grid;
       grid-template-columns: 2fr 1fr 1fr;
@@ -382,12 +397,41 @@
       font-size: 13px;
       cursor: pointer;
     }
+
+    /* Ajuste Rápido de Gasto Total (TDEE) */
+    .tdee-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-subcard);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .tdee-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tdee-btn {
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
   <div class="header">
-    <div class="header-title">Refeição</div>
+    <div class="header-title">Refeição & Déficit</div>
     <button id="modeToggle" class="mode-badge" onclick="toggleDayMode()">Seg–Sáb (Déficit)</button>
   </div>
 
@@ -397,21 +441,25 @@
     <button class="date-btn" onclick="changeDate(1)">&#8250;</button>
   </div>
 
+  <!-- Card 1: Placar do Dia + Gasto Total & Déficit -->
   <div class="card">
-    <div class="cal-top">
-      <div>
-        <div class="cal-main-number" id="totalKcal">0</div>
-        <div class="cal-unit">kcal consumidas</div>
+    <div class="card-header">
+      <div class="card-title">Placar do dia</div>
+      <div class="card-subtitle" id="remainingBadge">RESTAM 1.850 KCAL</div>
+    </div>
+
+    <div class="balance-grid">
+      <div class="balance-box">
+        <div class="balance-label">Consumido</div>
+        <div class="balance-val"><span id="totalKcal" style="font-size:18px;font-weight:800;color:#fff;">0</span> <span>kcal</span></div>
       </div>
-      <div class="cal-targets">
-        <div class="target-row">
-          <span class="target-dot">🎯</span>
-          <span id="remainingLabel">Restam 1.850 kcal</span>
-        </div>
-        <div class="target-row">
-          <span class="target-dot">🔥</span>
-          <span id="goalRangeLabel">Meta: 1.850 kcal</span>
-        </div>
+      <div class="balance-box" onclick="promptTdee()">
+        <div class="balance-label">Gasto Total ✎</div>
+        <div class="balance-val" style="color: var(--accent-blue);"><span id="tdeeVal" style="font-size:18px;font-weight:800;color:var(--accent-blue);">3107</span> <span>kcal</span></div>
+      </div>
+      <div class="balance-box">
+        <div class="balance-label">Déficit Líquido</div>
+        <div class="balance-val" id="netDeficitVal" style="color: var(--accent-green);">-3107 <span>kcal</span></div>
       </div>
     </div>
 
@@ -423,11 +471,21 @@
       <div class="target-marker" id="targetMarker" style="left: 84%;">🎯</div>
       <div class="progress-labels">
         <span>0</span>
-        <span id="maxScaleLabel">2.200</span>
+        <span id="goalRangeLabel">Meta: 1.850 / 2.200 kcal</span>
+      </div>
+    </div>
+
+    <div class="tdee-bar">
+      <span>Ajustar gasto do dia:</span>
+      <div class="tdee-btns">
+        <button class="tdee-btn" onclick="adjustTdee(-150)">-150</button>
+        <button class="tdee-btn" onclick="adjustTdee(150)">+150</button>
+        <button class="tdee-btn" onclick="resetTdee()">3107</button>
       </div>
     </div>
   </div>
 
+  <!-- Card 2: Macros -->
   <div class="card">
     <div class="card-header">
       <div class="card-title">Infor. nutric.</div>
@@ -478,27 +536,50 @@
     </div>
   </div>
 
+  <!-- Card 3: Atalhos & Refeições -->
   <div class="card">
     <div class="card-header">
-      <div class="card-title">Registrar refeição</div>
+      <div class="card-title">Atalhos rápidos</div>
+      <span style="font-size: 11px; color: var(--text-secondary);">TOQUE PARA LANÇAR</span>
     </div>
 
-    <div class="quick-presets">
-      <button class="preset-chip" onclick="addPreset('Pão Integral + 100g Patê Frango', 390, 34, 12, 34)">+ Lanche Patê (390 kcal)</button>
-      <button class="preset-chip" onclick="addPreset('Batata Rústica + Frango + Requeijão', 730, 62, 22, 51)">+ Refeição Principal (730 kcal)</button>
-      <button class="preset-chip" onclick="addPreset('Refeição Família (Porção Pesada)', 720, 65, 22, 48)">+ Marmita Família (720 kcal)</button>
+    <div class="presets-grid">
+      <button class="preset-card" onclick="addPreset('Pão Integral + 100g Patê Frango', 380, 34, 12, 30)">
+        <div class="preset-title">Pão Integral + 100g Patê Frango</div>
+        <div class="preset-meta">+380 kcal • 30g prot</div>
+      </button>
+      <button class="preset-card" onclick="addPreset('Batata Rústica + Frango + Requeijão', 730, 62, 22, 51)">
+        <div class="preset-title">Batata Rústica + Frango</div>
+        <div class="preset-meta">+730 kcal • 51g prot</div>
+      </button>
+      <button class="preset-card" onclick="addPreset('Marmita Família (Pesada)', 720, 65, 22, 48)">
+        <div class="preset-title">Marmita Família (Pesada)</div>
+        <div class="preset-meta">+720 kcal • 48g prot</div>
+      </button>
+      <button class="preset-card" onclick="addPreset('Salada de Alface + Molho', 65, 4, 5, 1)">
+        <div class="preset-title">Salada de Alface + Molho</div>
+        <div class="preset-meta">+65 kcal • 1g prot</div>
+      </button>
+      <button class="preset-card" onclick="addPreset('Banana Nanica (1 unid.)', 95, 24, 0, 1)">
+        <div class="preset-title">Banana Nanica (1 unid.)</div>
+        <div class="preset-meta">+95 kcal • 1g prot</div>
+      </button>
+      <button class="preset-card" onclick="addPreset('Esfiha Fechada de Carne', 390, 44, 16, 15)">
+        <div class="preset-title">Esfiha Fechada de Carne</div>
+        <div class="preset-meta">+390 kcal • 15g prot</div>
+      </button>
     </div>
 
     <div class="meal-list" id="mealList"></div>
 
     <form class="add-form" onsubmit="handleManualAdd(event)">
-      <input type="text" id="inName" placeholder="Alimento / Refeição" required />
+      <input type="text" id="inName" placeholder="Item avulso" required />
       <input type="number" id="inKcal" placeholder="kcal" required />
       <input type="number" id="inProt" placeholder="Prot (g)" required />
       <div class="add-form-row2">
         <input type="number" id="inCarb" placeholder="Carb (g)" value="0" />
         <input type="number" id="inFat" placeholder="Gord (g)" value="0" />
-        <button type="submit" class="btn-add">+ Adicionar</button>
+        <button type="submit" class="btn-add">+ Lançar</button>
       </div>
     </form>
   </div>
@@ -508,6 +589,7 @@
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
+    const DEFAULT_TDEE = 3107;
     let currentOffset = 0;
 
     function getDateKey(offset) {
@@ -518,10 +600,15 @@
 
     function getDayData(key) {
       const raw = localStorage.getItem('oneui_diet_' + key);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed.tdee) parsed.tdee = DEFAULT_TDEE;
+        return parsed;
+      }
       const dayOfWeek = new Date(key + 'T12:00:00').getDay();
       return {
         isSunday: dayOfWeek === 0,
+        tdee: DEFAULT_TDEE,
         meals: []
       };
     }
@@ -541,6 +628,33 @@
       data.isSunday = !data.isSunday;
       saveDayData(key, data);
       render();
+    }
+
+    function adjustTdee(delta) {
+      const key = getDateKey(currentOffset);
+      const data = getDayData(key);
+      data.tdee = Math.max(1500, (data.tdee || DEFAULT_TDEE) + delta);
+      saveDayData(key, data);
+      render();
+    }
+
+    function resetTdee() {
+      const key = getDateKey(currentOffset);
+      const data = getDayData(key);
+      data.tdee = DEFAULT_TDEE;
+      saveDayData(key, data);
+      render();
+    }
+
+    function promptTdee() {
+      const key = getDateKey(currentOffset);
+      const data = getDayData(key);
+      const val = prompt('Gasto calórico total estimado do dia (kcal):', data.tdee || DEFAULT_TDEE);
+      if (val && !isNaN(Number(val))) {
+        data.tdee = Number(val);
+        saveDayData(key, data);
+        render();
+      }
     }
 
     function addPreset(name, kcal, carb, fat, prot) {
@@ -599,13 +713,28 @@
         return acc;
       }, { kcal: 0, carb: 0, fat: 0, prot: 0 });
 
-      document.getElementById('totalKcal').textContent = totals.kcal.toLocaleString('pt-BR');
+      const tdee = data.tdee || DEFAULT_TDEE;
+      const netBalance = totals.kcal - tdee;
+
+      document.getElementById('totalKcal').textContent = totals.kcal;
+      document.getElementById('tdeeVal').textContent = tdee;
+
+      const netEl = document.getElementById('netDeficitVal');
+      const sign = netBalance > 0 ? '+' : '';
+      netEl.innerHTML = `${sign}${netBalance} <span>kcal</span>`;
+      netEl.style.color = netBalance <= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+
       const diff = targetKcal - totals.kcal;
-      document.getElementById('remainingLabel').textContent = diff >= 0
-        ? `Restam ${diff.toLocaleString('pt-BR')} kcal`
-        : `Passou ${Math.abs(diff).toLocaleString('pt-BR')} kcal`;
-      document.getElementById('goalRangeLabel').textContent = `Meta: ${targetKcal.toLocaleString('pt-BR')} kcal`;
-      document.getElementById('maxScaleLabel').textContent = maxScale.toLocaleString('pt-BR');
+      const remBadge = document.getElementById('remainingBadge');
+      if (diff >= 0) {
+        remBadge.textContent = `RESTAM ${diff} KCAL`;
+        remBadge.style.color = 'var(--accent-green)';
+      } else {
+        remBadge.textContent = `PASSOU ${Math.abs(diff)} KCAL`;
+        remBadge.style.color = 'var(--accent-orange)';
+      }
+
+      document.getElementById('goalRangeLabel').textContent = `Meta: ${targetKcal.toLocaleString('pt-BR')} / ${maxScale.toLocaleString('pt-BR')} kcal`;
 
       const markerPct = Math.min(95, (targetKcal / maxScale) * 100);
       document.getElementById('targetMarker').style.left = markerPct + '%';
