@@ -759,8 +759,23 @@
     const HISTORICAL_SEED = {
       '2026-12-09': {
         isSunday: false,
-        tdee: 2962,
+        tdee: 2990,
         meals: [{ id: 1733770001, name: 'Registro consolidado (09/12)', kcal: 2490, carb: 260, fat: 85, prot: 100 }]
+      },
+      '2026-12-10': {
+        isSunday: false,
+        tdee: 3048,
+        meals: [{ id: 1733850001, name: 'Registro consolidado (10/12)', kcal: 1900, carb: 185, fat: 60, prot: 138 }]
+      },
+      '2026-12-11': {
+        isSunday: false,
+        tdee: 2996,
+        meals: [{ id: 1733930001, name: 'Registro consolidado (11/12)', kcal: 1670, carb: 162, fat: 52, prot: 132 }]
+      },
+      '2026-12-12': {
+        isSunday: false,
+        tdee: 2986,
+        meals: [{ id: 1734010001, name: 'Registro consolidado (12/12)', kcal: 1895, carb: 188, fat: 58, prot: 140 }]
       },
       '2026-12-13': {
         isSunday: true,
@@ -769,8 +784,8 @@
       },
       '2026-12-14': {
         isSunday: false,
-        tdee: 3107,
-        meals: [{ id: 1734200001, name: 'Registro consolidado (14/12)', kcal: 1515, carb: 145, fat: 46, prot: 109 }]
+        tdee: 3024,
+        meals: [{ id: 1734200001, name: 'Registro consolidado (14/12)', kcal: 1830, carb: 178, fat: 56, prot: 135 }]
       },
       '2026-12-15': {
         isSunday: false,
@@ -785,9 +800,9 @@
     };
 
     function seedHistoryOnce() {
-      if (!localStorage.getItem('oneui_seeded_v1')) {
+      if (!localStorage.getItem('oneui_seeded_v3')) {
         Object.keys(HISTORICAL_SEED).forEach(dateKey => {
-          if (!localStorage.getItem('oneui_diet_' + dateKey)) {
+          if (dateKey !== '2026-12-16' || !localStorage.getItem('oneui_diet_' + dateKey)) {
             localStorage.setItem('oneui_diet_' + dateKey, JSON.stringify(HISTORICAL_SEED[dateKey]));
           }
         });
@@ -796,7 +811,7 @@
             { date: '2026-12-13', weight: 135.5 }
           ]));
         }
-        localStorage.setItem('oneui_seeded_v1', 'true');
+        localStorage.setItem('oneui_seeded_v3', 'true');
       }
     }
 
