@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#000000" />
   <link rel="manifest" href="manifest.json" />
   <title>Refeição & Déficit</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-canvas: #000000;
@@ -20,498 +21,68 @@
       --accent-orange: #FF9F0A;
       --accent-blue: #0A84FF;
       --accent-red: #FF453A;
-      --macro-carb: #BF5AF2;
-      --macro-fat: #FF453A;
-      --macro-prot: #FFD60A;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      padding: 16px 16px 92px;
-      max-width: 480px;
-      margin: 0 auto;
-      line-height: 1.35;
-    }
-
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding: 4px 2px;
-    }
-
-    .header-title {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-    }
-
-    .mode-badge {
-      background: var(--bg-pill);
-      color: var(--accent-green);
-      border: 1px solid var(--border-subtle);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .mode-badge.sunday {
-      color: var(--accent-orange);
-    }
-
-    .date-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .date-btn {
-      background: none;
-      border: none;
-      color: var(--text-secondary);
-      font-size: 20px;
-      padding: 6px 12px;
-      cursor: pointer;
-    }
-
-    .date-pill {
-      background: var(--bg-card);
-      padding: 8px 22px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border-radius: 24px;
-      padding: 20px;
-      margin-bottom: 14px;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .card-subtitle {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent-green);
-    }
-
-    /* Placar Gasto Total & Déficit */
-    .balance-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .balance-box {
-      background: var(--bg-subcard);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px 6px;
-      text-align: center;
-    }
-
-    .balance-label {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
-
-    .balance-val {
-      font-size: 18px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .balance-val span {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    /* Barra de Progresso One UI */
-    .progress-wrapper {
-      position: relative;
-      margin-top: 6px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 12px;
-      background: #2C2C2E;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-    }
-
-    .progress-fill-green {
-      height: 100%;
-      background: var(--accent-green);
-      transition: width 0.3s ease;
-    }
-
-    .progress-fill-over {
-      height: 100%;
-      background: var(--accent-orange);
-      transition: width 0.3s ease;
-    }
-
-    .target-marker {
-      position: absolute;
-      top: -5px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--accent-blue);
-      border: 2px solid var(--bg-card);
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      transition: left 0.3s ease;
-    }
-
-    .progress-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 8px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .tdee-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-subcard);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .tdee-btns {
-      display: flex;
-      gap: 6px;
-    }
-
-    .tdee-btn {
-      background: var(--bg-pill);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Macros */
-    .macro-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .macro-box {
-      background: var(--bg-subcard);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px 8px;
-      text-align: center;
-    }
-
-    .macro-label {
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .macro-val {
-      font-size: 20px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .macro-val span {
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .macro-goal {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ratio-section {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .ratio-numbers {
-      display: flex;
-      justify-content: space-between;
-      margin: 6px 0 4px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .segmented-bar {
-      display: flex;
-      height: 8px;
-      border-radius: 999px;
-      overflow: hidden;
-      gap: 2px;
-      background: #2C2C2E;
-    }
-
-    .seg-carb { background: var(--macro-carb); transition: width 0.3s ease; }
-    .seg-fat { background: var(--macro-fat); transition: width 0.3s ease; }
-    .seg-prot { background: var(--macro-prot); transition: width 0.3s ease; }
-
-    /* Atalhos 2 colunas */
-    .presets-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .preset-card {
-      background: var(--bg-subcard);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px;
-      text-align: left;
-      color: var(--text-primary);
-      cursor: pointer;
-    }
-    .preset-card:active {
-      background: #2C2C2E;
-    }
-
-    .preset-title {
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .preset-meta {
-      font-size: 11px;
-      color: var(--accent-blue);
-      font-weight: 600;
-    }
-
-    /* Lista de Refeições */
-    .meal-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .meal-item {
-      background: var(--bg-subcard);
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .meal-info h4 {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
-
-    .meal-info p {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .meal-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .meal-kcal {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent-orange);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .del-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 16px;
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    /* Formulário Avulso */
-    .add-form {
-      display: grid;
-      grid-template-columns: 2.2fr 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .add-form input, .config-input {
-      background: var(--bg-subcard);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 13px;
-      width: 100%;
-    }
-
-    .add-form-row2 {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.2fr;
-      gap: 8px;
-    }
-
-    .btn-add {
-      background: var(--accent-green);
-      color: #000;
-      font-weight: 700;
-      border: none;
-      border-radius: 12px;
-      font-size: 13px;
-      padding: 10px;
-      cursor: pointer;
-    }
-
-    /* Aba Evolução & Config */
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg-canvas); color: var(--text-primary); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 16px 16px 92px; max-width: 480px; margin: 0 auto; line-height: 1.35; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 4px 2px; }
+    .header-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    .mode-badge { background: var(--bg-pill); color: var(--accent-green); border: 1px solid var(--border-subtle); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .mode-badge.sunday { color: var(--accent-orange); }
+    .date-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .date-btn { background: none; border: none; color: var(--text-secondary); font-size: 20px; padding: 6px 12px; cursor: pointer; }
+    .date-pill { background: var(--bg-card); padding: 8px 22px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .card { background: var(--bg-card); border-radius: 24px; padding: 20px; margin-bottom: 14px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .card-subtitle { font-size: 12px; font-weight: 600; color: var(--accent-green); }
+    .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+    .balance-box { background: var(--bg-subcard); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px 6px; text-align: center; }
+    .balance-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+    .balance-val { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .balance-val span { font-size: 11px; font-weight: 500; color: var(--text-secondary); }
+    .progress-wrapper { position: relative; margin-top: 6px; }
+    .progress-track { width: 100%; height: 12px; background: #2C2C2E; border-radius: 999px; overflow: hidden; display: flex; }
+    .progress-fill-green { height: 100%; background: var(--accent-green); transition: width 0.3s ease; }
+    .progress-fill-over { height: 100%; background: var(--accent-orange); transition: width 0.3s ease; }
+    .target-marker { position: absolute; top: -5px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-blue); border: 2px solid var(--bg-card); transform: translateX(-50%); display: flex; align-items: center; justify-content: center; font-size: 11px; transition: left 0.3s ease; }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
+    .activity-box { background: var(--bg-subcard); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .activity-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+    .activity-info { display: flex; flex-direction: column; gap: 2px; }
+    .activity-title { font-weight: 600; color: var(--text-primary); }
+    .activity-sub { font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .fit-btn { background: rgba(10, 132, 255, 0.16); color: var(--accent-blue); border: 1px solid rgba(10, 132, 255, 0.35); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .fit-btn.connected { background: rgba(50, 215, 75, 0.15); color: var(--accent-green); border-color: rgba(50, 215, 75, 0.35); }
+    .workout-controls { display: flex; align-items: center; gap: 6px; }
+    .workout-input { width: 78px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 10px; padding: 6px 8px; font-size: 13px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .tdee-btn { background: var(--bg-pill); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .presets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .preset-card { background: var(--bg-subcard); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px; text-align: left; color: var(--text-primary); cursor: pointer; }
+    .preset-card:active { background: #2C2C2E; }
+    .preset-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .preset-meta { font-size: 11px; color: var(--accent-blue); font-weight: 600; }
+    .meal-list { display: flex; flex-direction: column; gap: 8px; }
+    .meal-item { background: var(--bg-subcard); border-radius: 16px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .meal-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .meal-info p { font-size: 12px; color: var(--text-secondary); }
+    .meal-right { display: flex; align-items: center; gap: 10px; }
+    .meal-kcal { font-size: 13px; font-weight: 700; color: var(--accent-orange); font-variant-numeric: tabular-nums; }
+    .del-btn { background: none; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; padding: 4px; }
+    .add-form { display: grid; grid-template-columns: 2.2fr 1fr 1fr; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-subtle); }
+    .add-form input, .config-input { background: var(--bg-subcard); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 12px; padding: 10px; font-size: 13px; width: 100%; }
+    .btn-add { background: var(--accent-green); color: #000; font-weight: 700; border: none; border-radius: 12px; font-size: 13px; padding: 10px; cursor: pointer; }
     .view-hidden { display: none; }
-
-    .config-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .config-field label {
-      display: block;
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
-
-    .week-bars {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      height: 110px;
-      gap: 6px;
-      padding-top: 16px;
-    }
-
-    .week-col {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .week-bar-bg {
-      width: 100%;
-      height: 75px;
-      background: var(--bg-subcard);
-      border-radius: 8px;
-      display: flex;
-      align-items: flex-end;
-      overflow: hidden;
-    }
-
-    .week-bar-fill {
-      width: 100%;
-      background: var(--accent-green);
-      border-radius: 8px 8px 0 0;
-      transition: height 0.3s ease;
-    }
-
-    .week-day {
-      font-size: 10px;
-      color: var(--text-secondary);
-    }
-
-    /* Barra de Navegação Inferior */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(23, 23, 23, 0.95);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 0 14px;
-      z-index: 50;
-    }
-
-    .nav-tab {
-      background: none;
-      border: none;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-
-    .nav-tab.active {
-      color: var(--accent-blue);
-    }
-
-    .nav-icon {
-      font-size: 18px;
-    }
+    .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .config-field label { display: block; font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+    .week-bars { display: flex; align-items: flex-end; justify-content: space-between; height: 110px; gap: 6px; padding-top: 16px; }
+    .week-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .week-bar-bg { width: 100%; height: 75px; background: var(--bg-subcard); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+    .week-bar-fill { width: 100%; background: var(--accent-green); border-radius: 8px 8px 0 0; transition: height 0.3s ease; }
+    .week-day { font-size: 10px; color: var(--text-secondary); }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(23, 23, 23, 0.95); backdrop-filter: blur(12px); border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-around; padding: 10px 0 14px; z-index: 50; }
+    .nav-tab { background: none; border: none; color: var(--text-secondary); font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .nav-tab.active { color: var(--accent-blue); }
+    .nav-icon { font-size: 18px; }
     .period-toggle { display: grid; grid-template-columns: 1fr 1fr; background: #1F1F22; border-radius: 12px; padding: 3px; margin-bottom: 14px; border: 1px solid #2C2C2E; }
     .period-btn { background: none; border: none; color: #8E8E93; padding: 8px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .period-btn.active { background: #262629; color: #FFFFFF; }
@@ -523,42 +94,35 @@
   </style>
 </head>
 <body>
-
-  <!-- ABA 1: DIÁRIO -->
   <div id="tabDiario">
     <div class="header">
       <div class="header-title">Refeição & Déficit</div>
       <button id="modeToggle" class="mode-badge" onclick="toggleDayMode()">Seg–Sáb (Déficit)</button>
     </div>
-
     <div class="date-nav">
       <button class="date-btn" onclick="changeDate(-1)">&#8249;</button>
       <div class="date-pill" id="dateLabel" onclick="goToday()">Hoje</div>
       <button class="date-btn" onclick="changeDate(1)">&#8250;</button>
     </div>
-
-    <!-- Card 1: Placar do Dia + Gasto Total & Déficit -->
     <div class="card">
       <div class="card-header">
         <div class="card-title">Placar do dia</div>
         <div class="card-subtitle" id="remainingBadge">RESTAM 1.850 KCAL</div>
       </div>
-
       <div class="balance-grid">
         <div class="balance-box">
           <div class="balance-label">Consumido</div>
           <div class="balance-val"><span id="totalKcal" style="font-size:18px;font-weight:800;color:#fff;">0</span> <span>kcal</span></div>
         </div>
-        <div class="balance-box" onclick="promptTdee()">
-          <div class="balance-label">Gasto Total ✎</div>
-          <div class="balance-val" style="color: var(--accent-blue);"><span id="tdeeVal" style="font-size:18px;font-weight:800;color:var(--accent-blue);">3107</span> <span>kcal</span></div>
+        <div class="balance-box">
+          <div class="balance-label">Gasto Total</div>
+          <div class="balance-val" style="color: var(--accent-blue);"><span id="tdeeVal" style="font-size:18px;font-weight:800;color:var(--accent-blue);">2750</span> <span>kcal</span></div>
         </div>
         <div class="balance-box">
           <div class="balance-label">Déficit Líquido</div>
-          <div class="balance-val" id="netDeficitVal" style="color: var(--accent-green);">-3107 <span>kcal</span></div>
+          <div class="balance-val" id="netDeficitVal" style="color: var(--accent-green);">-2750 <span>kcal</span></div>
         </div>
       </div>
-
       <div class="progress-wrapper">
         <div class="progress-track">
           <div class="progress-fill-green" id="barGreen" style="width: 0%"></div>
@@ -570,61 +134,49 @@
           <span id="goalRangeLabel">Meta: 1.850 / 2.200 kcal</span>
         </div>
       </div>
-
-      <div class="tdee-bar">
-        <span>Ajustar gasto do dia:</span>
-        <div class="tdee-btns">
-          <button class="tdee-btn" onclick="adjustTdee(-150)">-150</button>
-          <button class="tdee-btn" onclick="adjustTdee(150)">+150</button>
-          <button class="tdee-btn" onclick="resetTdee()">3107</button>
+      <div class="activity-box">
+        <div class="activity-row">
+          <div class="activity-info">
+            <span class="activity-title" id="stepsTitle">👟 Passos: 0 (+0 kcal)</span>
+            <span class="activity-sub" id="stepsBreakdown">Base parada: 2.750 kcal • 0,055 kcal/passo</span>
+          </div>
+          <button class="fit-btn" id="btnSyncFit" onclick="syncGoogleFit(true)">Conectar Fit</button>
+        </div>
+        <div class="activity-row" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+          <div class="activity-info">
+            <span class="activity-title">🏋️ Treino / Corda (kcal)</span>
+            <span class="activity-sub">Lance o gasto estimado do treino</span>
+          </div>
+          <div class="workout-controls">
+            <input type="number" id="inWorkoutKcal" class="workout-input" placeholder="0" min="0" step="10" />
+            <button class="tdee-btn" style="background: var(--accent-blue); color: #fff; border: none;" onclick="saveWorkoutKcal()">OK</button>
+            <button class="tdee-btn" onclick="clearWorkoutKcal()" title="Zerar treino">✕</button>
+          </div>
         </div>
       </div>
     </div>
-
-        <div class="card">
+    <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
         <div class="card-title">Meta de Proteína</div>
         <div style="font-size:24px;font-weight:800;color:#FFD60A;"><span id="valProt">0</span> <span style="font-size:14px;color:#8E8E93;">/ <span id="goalProt">160</span> g</span></div>
       </div>
       <div class="progress-track"><div id="barProt" style="height:100%;background:#FFD60A;width:0%;transition:width 0.3s;"></div></div>
     </div>
-
-    <!-- Card 3: Atalhos & Refeições -->
     <div class="card">
       <div class="card-header">
         <div class="card-title">Atalhos rápidos</div>
         <span style="font-size: 11px; color: var(--text-secondary);">TOQUE PARA LANÇAR</span>
       </div>
-
-      <div class="presets-grid"><button class="preset-card" onclick="addPreset('Escondidinho Frango (1 porção)', 460, 46)"><div class="preset-title">Escondidinho Frango (1 porção)</div><div class="preset-meta">+460 kcal • 46g prot</div></button>
-        <button class="preset-card" onclick="addPreset('Pão Integral + 100g Patê Frango', 380, 34, 12, 30)">
-          <div class="preset-title">Pão Integral + 100g Patê Frango</div>
-          <div class="preset-meta">+380 kcal • 30g prot</div>
-        </button>
-        <button class="preset-card" onclick="addPreset('Batata Rústica + Frango + Requeijão', 730, 62, 22, 51)">
-          <div class="preset-title">Batata Rústica + Frango</div>
-          <div class="preset-meta">+730 kcal • 51g prot</div>
-        </button>
-        <button class="preset-card" onclick="addPreset('Marmita Família (Pesada)', 720, 65, 22, 48)">
-          <div class="preset-title">Marmita Família (Pesada)</div>
-          <div class="preset-meta">+720 kcal • 48g prot</div>
-        </button>
-        <button class="preset-card" onclick="addPreset('Salada de Alface + Molho', 65, 4, 5, 1)">
-          <div class="preset-title">Salada de Alface + Molho</div>
-          <div class="preset-meta">+65 kcal • 1g prot</div>
-        </button>
-        <button class="preset-card" onclick="addPreset('Banana Nanica (1 unid.)', 95, 24, 0, 1)">
-          <div class="preset-title">Banana Nanica (1 unid.)</div>
-          <div class="preset-meta">+95 kcal • 1g prot</div>
-        </button>
-        <button class="preset-card" onclick="addPreset('Esfiha Fechada de Carne', 390, 44, 16, 15)">
-          <div class="preset-title">Esfiha Fechada de Carne</div>
-          <div class="preset-meta">+390 kcal • 15g prot</div>
-        </button>
+      <div class="presets-grid">
+        <button class="preset-card" onclick="addPreset('Escondidinho Frango (1 porção)', 460, 0, 0, 46)"><div class="preset-title">Escondidinho Frango (1 porção)</div><div class="preset-meta">+460 kcal • 46g prot</div></button>
+        <button class="preset-card" onclick="addPreset('Pão Integral + 100g Patê Frango', 380, 34, 12, 30)"><div class="preset-title">Pão Integral + 100g Patê Frango</div><div class="preset-meta">+380 kcal • 30g prot</div></button>
+        <button class="preset-card" onclick="addPreset('Batata Rústica + Frango + Requeijão', 730, 62, 22, 51)"><div class="preset-title">Batata Rústica + Frango</div><div class="preset-meta">+730 kcal • 51g prot</div></button>
+        <button class="preset-card" onclick="addPreset('Marmita Família (Pesada)', 720, 65, 22, 48)"><div class="preset-title">Marmita Família (Pesada)</div><div class="preset-meta">+720 kcal • 48g prot</div></button>
+        <button class="preset-card" onclick="addPreset('Salada de Alface + Molho', 65, 4, 5, 1)"><div class="preset-title">Salada de Alface + Molho</div><div class="preset-meta">+65 kcal • 1g prot</div></button>
+        <button class="preset-card" onclick="addPreset('Banana Nanica (1 unid.)', 95, 24, 0, 1)"><div class="preset-title">Banana Nanica (1 unid.)</div><div class="preset-meta">+95 kcal • 1g prot</div></button>
+        <button class="preset-card" onclick="addPreset('Esfiha Fechada de Carne', 390, 44, 16, 15)"><div class="preset-title">Esfiha Fechada de Carne</div><div class="preset-meta">+390 kcal • 15g prot</div></button>
       </div>
-
       <div class="meal-list" id="mealList"></div>
-
       <form class="add-form" onsubmit="handleManualAdd(event)">
         <input type="text" id="inName" placeholder="Item avulso" required />
         <input type="number" id="inKcal" placeholder="kcal" required />
@@ -633,14 +185,8 @@
       </form>
     </div>
   </div>
-
-  <!-- ABA 2: EVOLUÇÃO & CONFIG -->
   <div id="tabEvolucao" class="view-hidden">
-    <div class="header">
-      <div class="header-title">Evolução & Config</div>
-    </div>
-
-    <!-- Resumo por Ciclo -->
+    <div class="header"><div class="header-title">Evolução & Config</div></div>
     <div class="card">
       <div class="card-header">
         <div class="card-title" id="periodTitle">Resumo (Últimos 7 dias)</div>
@@ -651,24 +197,13 @@
         <button class="period-btn" id="btnPeriod30" onclick="setEvolutionPeriod(30)">Ciclo de 30 dias</button>
       </div>
       <div class="balance-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 10px;">
-        <div class="balance-box">
-          <div class="balance-label">Déficit Total</div>
-          <div class="balance-val" id="weekDeficitTotal" style="color: var(--accent-green); font-size: 15px;">0 <span>kcal</span></div>
-        </div>
-        <div class="balance-box">
-          <div class="balance-label">Gordura Est.</div>
-          <div class="balance-val" id="weekFatLoss" style="color: var(--accent-blue); font-size: 15px;">0,00 <span>kg</span></div>
-        </div>
-        <div class="balance-box">
-          <div class="balance-label">Média Prot.</div>
-          <div class="balance-val" id="weekAvgProt" style="color: #FFD60A; font-size: 15px;">0 <span>g/d</span></div>
-        </div>
+        <div class="balance-box"><div class="balance-label">Déficit Total</div><div class="balance-val" id="weekDeficitTotal" style="color: var(--accent-green); font-size: 15px;">0 <span>kcal</span></div></div>
+        <div class="balance-box"><div class="balance-label">Gordura Est.</div><div class="balance-val" id="weekFatLoss" style="color: var(--accent-blue); font-size: 15px;">0,00 <span>kg</span></div></div>
+        <div class="balance-box"><div class="balance-label">Média Prot.</div><div class="balance-val" id="weekAvgProt" style="color: #FFD60A; font-size: 15px;">0 <span>g/d</span></div></div>
       </div>
       <div class="week-bars" id="weekBars" style="gap: 4px;"></div>
       <div class="history-table" id="historyTable"></div>
     </div>
-
-    <!-- Registro de Peso -->
     <div class="card">
       <div class="card-header">
         <div class="card-title">Registro de Peso</div>
@@ -680,124 +215,81 @@
       </div>
       <div class="meal-list" id="weightHistoryList"></div>
     </div>
-
-    <!-- Metas & Perfil -->
     <div class="card">
-      <div class="card-header">
-        <div class="card-title">Metas & Perfil</div>
-      </div>
+      <div class="card-header"><div class="card-title">Metas & Perfil</div></div>
       <div class="config-grid">
-        <div class="config-field">
-          <label>Meta Calorias (Seg–Sáb)</label>
-          <input type="number" id="cfgKcal" class="config-input" />
-        </div>
-        <div class="config-field">
-          <label>Meta Proteína (g)</label>
-          <input type="number" id="cfgProt" class="config-input" />
-        </div>
-        <div class="config-field">
-          <label>Gasto Base Diário (kcal)</label>
-          <input type="number" id="cfgTdee" class="config-input" />
-        </div>
-        <div class="config-field">
-          <label>Meta Domingo (kcal)</label>
-          <input type="number" id="cfgSunKcal" class="config-input" />
-        </div>
+        <div class="config-field"><label>Meta Calorias (Seg–Sáb)</label><input type="number" id="cfgKcal" class="config-input" /></div>
+        <div class="config-field"><label>Meta Proteína (g)</label><input type="number" id="cfgProt" class="config-input" /></div>
+        <div class="config-field"><label>Gasto Base Parado (kcal)</label><input type="number" id="cfgBaseTdee" class="config-input" /></div>
+        <div class="config-field"><label>Meta Domingo (kcal)</label><input type="number" id="cfgSunKcal" class="config-input" /></div>
       </div>
       <button class="btn-add" style="width: 100%;" onclick="saveSettings()">Salvar Configurações</button>
     </div>
   </div>
-
-  <!-- Navegação Inferior -->
   <nav class="bottom-nav">
-    <button class="nav-tab active" id="navDiario" onclick="switchTab('diario')">
-      <span class="nav-icon">📋</span>
-      <span>Diário</span>
-    </button>
-    <button class="nav-tab" id="navEvolucao" onclick="switchTab('evolucao')">
-      <span class="nav-icon">📈</span>
-      <span>Evolução & Config</span>
-    </button>
+    <button class="nav-tab active" id="navDiario" onclick="switchTab('diario')"><span class="nav-icon">📋</span><span>Diário</span></button>
+    <button class="nav-tab" id="navEvolucao" onclick="switchTab('evolucao')"><span class="nav-icon">📈</span><span>Evolução & Config</span></button>
   </nav>
-
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
-    // Seed automático com os registros recuperados dos prints anteriores
+    const GOOGLE_CLIENT_ID = '900418201300-srspgrnha8n1pv17hvcg9mibe9vg34j1.apps.googleusercontent.com';
+    const FIT_SCOPE = 'https://www.googleapis.com/auth/fitness.activity.read';
+    const KCAL_PER_STEP = 0.055;
+
     const HISTORICAL_SEED = {
-      '2026-12-09': {
-        isSunday: false,
-        tdee: 2990,
-        meals: [{ id: 1733770001, name: 'Registro consolidado (09/12)', kcal: 2490, carb: 260, fat: 85, prot: 100 }]
-      },
-      '2026-12-10': {
-        isSunday: false,
-        tdee: 3048,
-        meals: [{ id: 1733850001, name: 'Registro consolidado (10/12)', kcal: 1900, carb: 185, fat: 60, prot: 138 }]
-      },
-      '2026-12-11': {
-        isSunday: false,
-        tdee: 2996,
-        meals: [{ id: 1733930001, name: 'Registro consolidado (11/12)', kcal: 1670, carb: 162, fat: 52, prot: 132 }]
-      },
-      '2026-12-12': {
-        isSunday: false,
-        tdee: 2986,
-        meals: [{ id: 1734010001, name: 'Registro consolidado (12/12)', kcal: 1895, carb: 188, fat: 58, prot: 140 }]
-      },
-      '2026-12-13': {
-        isSunday: true,
-        tdee: 3107,
-        meals: [{ id: 1734115001, name: 'Registro consolidado (Domingo 13/12)', kcal: 2242, carb: 215, fat: 68, prot: 152.5 }]
-      },
-      '2026-12-14': {
-        isSunday: false,
-        tdee: 3024,
-        meals: [{ id: 1734200001, name: 'Registro consolidado (14/12)', kcal: 1830, carb: 178, fat: 56, prot: 135 }]
-      },
-      '2026-12-15': {
-        isSunday: false,
-        tdee: 3107,
-        meals: [{ id: 1734285001, name: 'Registro consolidado (15/12)', kcal: 1628, carb: 158, fat: 49, prot: 116.7 }]
-      },
-      '2026-12-16': {
-        isSunday: false,
-        tdee: 3107,
-        meals: [{ id: 1734360001, name: 'Registro parcial anterior (16/12)', kcal: 230, carb: 28, fat: 8, prot: 5 }]
-      }
+      '2026-12-09': { isSunday: false, fixedTdee: 2990, meals: [{ id: 1733770001, name: 'Registro consolidado (09/12)', kcal: 2490, carb: 260, fat: 85, prot: 100 }] },
+      '2026-12-10': { isSunday: false, fixedTdee: 3048, meals: [{ id: 1733850001, name: 'Registro consolidado (10/12)', kcal: 1900, carb: 185, fat: 60, prot: 138 }] },
+      '2026-12-11': { isSunday: false, fixedTdee: 2996, meals: [{ id: 1733930001, name: 'Registro consolidado (11/12)', kcal: 1670, carb: 162, fat: 52, prot: 132 }] },
+      '2026-12-12': { isSunday: false, fixedTdee: 2986, meals: [{ id: 1734010001, name: 'Registro consolidado (12/12)', kcal: 1895, carb: 188, fat: 58, prot: 140 }] },
+      '2026-12-13': { isSunday: true, fixedTdee: 3107, meals: [{ id: 1734115001, name: 'Registro consolidado (Domingo 13/12)', kcal: 2242, carb: 215, fat: 68, prot: 152.5 }] },
+      '2026-12-14': { isSunday: false, fixedTdee: 3024, meals: [{ id: 1734200001, name: 'Registro consolidado (14/12)', kcal: 1830, carb: 178, fat: 56, prot: 135 }] },
+      '2026-12-15': { isSunday: false, fixedTdee: 3107, meals: [{ id: 1734285001, name: 'Registro consolidado (15/12)', kcal: 1628, carb: 158, fat: 49, prot: 116.7 }] }
     };
 
     function seedHistoryOnce() {
-      if (!localStorage.getItem('oneui_seeded_v3')) {
+      if (!localStorage.getItem('oneui_seeded_v4')) {
         Object.keys(HISTORICAL_SEED).forEach(dateKey => {
-          if (dateKey !== '2026-12-16' || !localStorage.getItem('oneui_diet_' + dateKey)) {
-            localStorage.setItem('oneui_diet_' + dateKey, JSON.stringify(HISTORICAL_SEED[dateKey]));
-          }
+          localStorage.setItem('oneui_diet_' + dateKey, JSON.stringify(HISTORICAL_SEED[dateKey]));
         });
         if (!localStorage.getItem('oneui_weights')) {
-          localStorage.setItem('oneui_weights', JSON.stringify([
-            { date: '2026-12-13', weight: 135.5 }
-          ]));
+          localStorage.setItem('oneui_weights', JSON.stringify([{ date: '2026-12-13', weight: 135.5 }]));
         }
-        localStorage.setItem('oneui_seeded_v3', 'true');
+        const todayRaw = localStorage.getItem('oneui_diet_2026-12-16');
+        if (todayRaw) {
+          const parsed = JSON.parse(todayRaw);
+          delete parsed.tdee;
+          parsed.steps = parsed.steps || 0;
+          parsed.workoutKcal = parsed.workoutKcal || 0;
+          localStorage.setItem('oneui_diet_2026-12-16', JSON.stringify(parsed));
+        }
+        localStorage.setItem('oneui_seeded_v4', 'true');
       }
     }
 
     function getSettings() {
       const raw = localStorage.getItem('oneui_settings');
-      return raw ? JSON.parse(raw) : {
-        kcal: 1850,
-        prot: 160,
-        tdee: 3107,
-        sunKcal: 2400
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        kcal: parsed.kcal || 1850,
+        prot: parsed.prot || 160,
+        baseTdee: parsed.baseTdee || 2750,
+        sunKcal: parsed.sunKcal || 2400
       };
     }
 
     let currentOffset = 0;
     let evolutionPeriodDays = 7;
-    function setEvolutionPeriod(days) { evolutionPeriodDays = days; document.getElementById('btnPeriod7').classList.toggle('active', days === 7); document.getElementById('btnPeriod30').classList.toggle('active', days === 30); renderEvolution(); }
+    let tokenClient = null;
+
+    function setEvolutionPeriod(days) {
+      evolutionPeriodDays = days;
+      document.getElementById('btnPeriod7').classList.toggle('active', days === 7);
+      document.getElementById('btnPeriod30').classList.toggle('active', days === 30);
+      renderEvolution();
+    }
 
     function getDateKey(offset) {
       const d = new Date();
@@ -809,19 +301,22 @@
     }
 
     function getDayData(key) {
-      const cfg = getSettings();
       const raw = localStorage.getItem('oneui_diet_' + key);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (!parsed.tdee) parsed.tdee = cfg.tdee;
+        if (typeof parsed.steps !== 'number') parsed.steps = 0;
+        if (typeof parsed.workoutKcal !== 'number') parsed.workoutKcal = 0;
         return parsed;
       }
       const dayOfWeek = new Date(key + 'T12:00:00').getDay();
-      return {
-        isSunday: dayOfWeek === 0,
-        tdee: cfg.tdee,
-        meals: []
-      };
+      return { isSunday: dayOfWeek === 0, steps: 0, workoutKcal: 0, meals: [] };
+    }
+
+    function computeDayTdee(data, cfg) {
+      if (typeof data.fixedTdee === 'number') return data.fixedTdee;
+      const stepsKcal = Math.round((data.steps || 0) * KCAL_PER_STEP);
+      const workoutKcal = Math.round(data.workoutKcal || 0);
+      return cfg.baseTdee + stepsKcal + workoutKcal;
     }
 
     function saveDayData(key, data) {
@@ -831,11 +326,13 @@
     function changeDate(delta) {
       currentOffset += delta;
       render();
+      if (localStorage.getItem('fit_connected') === 'true') syncGoogleFit(false);
     }
 
     function goToday() {
       currentOffset = 0;
       render();
+      if (localStorage.getItem('fit_connected') === 'true') syncGoogleFit(false);
     }
 
     function toggleDayMode() {
@@ -846,40 +343,108 @@
       render();
     }
 
-    function adjustTdee(delta) {
-      const cfg = getSettings();
+    function saveWorkoutKcal() {
+      const val = Number(document.getElementById('inWorkoutKcal').value);
+      if (isNaN(val) || val < 0) return;
       const key = getDateKey(currentOffset);
       const data = getDayData(key);
-      data.tdee = Math.max(1500, (data.tdee || cfg.tdee) + delta);
+      delete data.fixedTdee;
+      data.workoutKcal = Math.round(val);
       saveDayData(key, data);
       render();
     }
 
-    function resetTdee() {
-      const cfg = getSettings();
+    function clearWorkoutKcal() {
       const key = getDateKey(currentOffset);
       const data = getDayData(key);
-      data.tdee = cfg.tdee;
+      delete data.fixedTdee;
+      data.workoutKcal = 0;
       saveDayData(key, data);
+      document.getElementById('inWorkoutKcal').value = '';
       render();
     }
 
-    function promptTdee() {
-      const cfg = getSettings();
+    function initGoogleAuth() {
+      if (window.google && google.accounts && google.accounts.oauth2 && !tokenClient) {
+        tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: FIT_SCOPE,
+          callback: async (tokenResponse) => {
+            if (tokenResponse && tokenResponse.access_token) {
+              localStorage.setItem('fit_access_token', tokenResponse.access_token);
+              localStorage.setItem('fit_token_exp', String(Date.now() + (tokenResponse.expires_in - 60) * 1000));
+              localStorage.setItem('fit_connected', 'true');
+              await fetchStepsForCurrentDate(tokenResponse.access_token);
+            }
+          }
+        });
+      }
+    }
+
+    function syncGoogleFit(interactive) {
+      initGoogleAuth();
+      const savedToken = localStorage.getItem('fit_access_token');
+      const exp = Number(localStorage.getItem('fit_token_exp') || 0);
+      if (savedToken && Date.now() < exp) {
+        fetchStepsForCurrentDate(savedToken);
+        return;
+      }
+      if (tokenClient) {
+        tokenClient.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+      } else if (interactive) {
+        alert('Carregando serviços do Google. Tente tocar novamente em 2 segundos.');
+      }
+    }
+
+    async function fetchStepsForCurrentDate(accessToken) {
+      const btn = document.getElementById('btnSyncFit');
+      btn.textContent = 'Sincronizando...';
       const key = getDateKey(currentOffset);
-      const data = getDayData(key);
-      const val = prompt('Gasto calórico total estimado do dia (kcal):', data.tdee || cfg.tdee);
-      if (val && !isNaN(Number(val))) {
-        data.tdee = Number(val);
-        saveDayData(key, data);
+      const start = new Date(key + 'T00:00:00');
+      const end = new Date(key + 'T23:59:59');
+      try {
+        const res = await fetch('https://www.googleapis.com/fitness/v1/users/me/dataset:aggregate', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            aggregateBy: [{ dataTypeName: 'com.google.step_count.delta' }],
+            bucketByTime: { durationMillis: 86400000 },
+            startTimeMillis: start.getTime(),
+            endTimeMillis: end.getTime()
+          })
+        });
+        if (res.status === 401) {
+          localStorage.removeItem('fit_access_token');
+          btn.textContent = 'Conectar Fit';
+          btn.classList.remove('connected');
+          return;
+        }
+        const json = await res.json();
+        let steps = 0;
+        if (json.bucket && json.bucket.length > 0) {
+          json.bucket.forEach(b => {
+            (b.dataset || []).forEach(ds => {
+              (ds.point || []).forEach(pt => {
+                (pt.value || []).forEach(v => { if (v.intVal) steps += v.intVal; });
+              });
+            });
+          });
+        }
+        const data = getDayData(key);
+        if (typeof data.fixedTdee !== 'number') {
+          data.steps = steps;
+          saveDayData(key, data);
+        }
         render();
+      } catch (err) {
+        btn.textContent = 'Erro Sync';
       }
     }
 
     function addPreset(name, kcal, carb, fat, prot) {
       const key = getDateKey(currentOffset);
       const data = getDayData(key);
-      data.meals.push({ id: Date.now(), name, kcal, carb, fat, prot });
+      data.meals.push({ id: Date.now(), name, kcal, carb: carb || 0, fat: fat || 0, prot: prot || 0 });
       saveDayData(key, data);
       render();
     }
@@ -889,13 +454,8 @@
       const name = document.getElementById('inName').value.trim();
       const kcal = Number(document.getElementById('inKcal').value) || 0;
       const prot = Number(document.getElementById('inProt').value) || 0;
-      const carb = Number(document.getElementById('inCarb').value) || 0;
-      const fat = Number(document.getElementById('inFat').value) || 0;
-
-      addPreset(name, kcal, carb, fat, prot);
+      addPreset(name, kcal, 0, 0, prot);
       e.target.reset();
-      document.getElementById('inCarb').value = 0;
-      document.getElementById('inFat').value = 0;
     }
 
     function removeMeal(id) {
@@ -918,7 +478,7 @@
       const cfg = {
         kcal: Number(document.getElementById('cfgKcal').value) || 1850,
         prot: Number(document.getElementById('cfgProt').value) || 160,
-        tdee: Number(document.getElementById('cfgTdee').value) || 3107,
+        baseTdee: Number(document.getElementById('cfgBaseTdee').value) || 2750,
         sunKcal: Number(document.getElementById('cfgSunKcal').value) || 2400
       };
       localStorage.setItem('oneui_settings', JSON.stringify(cfg));
@@ -940,7 +500,7 @@
       const cfg = getSettings();
       document.getElementById('cfgKcal').value = cfg.kcal;
       document.getElementById('cfgProt').value = cfg.prot;
-      document.getElementById('cfgTdee').value = cfg.tdee;
+      document.getElementById('cfgBaseTdee').value = cfg.baseTdee;
       document.getElementById('cfgSunKcal').value = cfg.sunKcal;
 
       const N = evolutionPeriodDays;
@@ -957,7 +517,7 @@
         const d = getDayData(k);
         const sumK = d.meals.reduce((a, m) => a + m.kcal, 0);
         const sumP = d.meals.reduce((a, m) => a + (m.prot || 0), 0);
-        const dayTdee = d.tdee || cfg.tdee;
+        const dayTdee = computeDayTdee(d, cfg);
         const net = sumK - dayTdee;
 
         if (sumK > 0) {
@@ -980,8 +540,8 @@
           const dayLabel = i === 0 ? `Hoje (${shortDate})` : i === -1 ? `Ontem (${shortDate})` : `${wd}, ${shortDate}`;
           const netText = sumK > 0 ? `${net > 0 ? '+' : ''}${Math.round(net)} kcal` : '—';
           const netColor = sumK === 0 ? 'var(--text-muted)' : (net <= 0 ? 'var(--accent-green)' : 'var(--accent-red)');
-
-          rowsHtml.unshift(`<div class="history-row"><div><div class="history-row-date">${dayLabel}</div><div class="history-row-sub">${sumK > 0 ? `${Number(sumP.toFixed(1))}g prot • Gasto ${dayTdee}` : 'Sem registro'}</div></div><div class="history-row-vals"><div style="color: var(--text-primary);">${Math.round(sumK)} kcal</div><div style="font-size: 11px; color: ${netColor};">${netText}</div></div></div>`);
+          const extraInfo = d.steps ? ` • ${d.steps.toLocaleString('pt-BR')} passos` : '';
+          rowsHtml.unshift(`<div class="history-row"><div><div class="history-row-date">${dayLabel}</div><div class="history-row-sub">${sumK > 0 ? `${Number(sumP.toFixed(1))}g prot • Gasto ${dayTdee}${extraInfo}` : 'Sem registro'}</div></div><div class="history-row-vals"><div style="color: var(--text-primary);">${Math.round(sumK)} kcal</div><div style="font-size: 11px; color: ${netColor};">${netText}</div></div></div>`);
         }
       }
 
@@ -1011,8 +571,6 @@
       const targetKcal = data.isSunday ? cfg.sunKcal : cfg.kcal;
       const maxScale = data.isSunday ? cfg.sunKcal + 400 : cfg.kcal + 350;
       const goalProt = cfg.prot;
-      const goalCarb = data.isSunday ? 270 : 195;
-      const goalFat = data.isSunday ? 78 : 58;
 
       const modeBtn = document.getElementById('modeToggle');
       modeBtn.textContent = data.isSunday ? 'Domingo (Flexível)' : 'Seg–Sáb (Déficit)';
@@ -1020,17 +578,36 @@
 
       const totals = data.meals.reduce((acc, m) => {
         acc.kcal += m.kcal;
-        acc.carb += m.carb;
-        acc.fat += m.fat;
-        acc.prot += m.prot;
+        acc.prot += (m.prot || 0);
         return acc;
-      }, { kcal: 0, carb: 0, fat: 0, prot: 0 });
+      }, { kcal: 0, prot: 0 });
 
-      const tdee = data.tdee || cfg.tdee;
+      const tdee = computeDayTdee(data, cfg);
+      const stepsKcal = Math.round((data.steps || 0) * KCAL_PER_STEP);
+      const workoutKcal = Math.round(data.workoutKcal || 0);
       const netBalance = totals.kcal - tdee;
 
       document.getElementById('totalKcal').textContent = Math.round(totals.kcal);
       document.getElementById('tdeeVal').textContent = tdee;
+
+      if (typeof data.fixedTdee === 'number') {
+        document.getElementById('stepsTitle').textContent = `📊 Gasto histórico consolidado`;
+        document.getElementById('stepsBreakdown').textContent = `Valor fechado do dia: ${data.fixedTdee} kcal`;
+      } else {
+        document.getElementById('stepsTitle').textContent = `👟 Passos: ${(data.steps || 0).toLocaleString('pt-BR')} (+${stepsKcal} kcal)`;
+        document.getElementById('stepsBreakdown').textContent = `Base ${cfg.baseTdee} + Passos ${stepsKcal} + Treino ${workoutKcal} kcal`;
+      }
+
+      document.getElementById('inWorkoutKcal').value = workoutKcal > 0 ? workoutKcal : '';
+
+      const fitBtn = document.getElementById('btnSyncFit');
+      if (localStorage.getItem('fit_connected') === 'true') {
+        fitBtn.textContent = '↻ Sincronizar';
+        fitBtn.classList.add('connected');
+      } else {
+        fitBtn.textContent = 'Conectar Fit';
+        fitBtn.classList.remove('connected');
+      }
 
       const netEl = document.getElementById('netDeficitVal');
       const sign = netBalance > 0 ? '+' : '';
@@ -1053,39 +630,14 @@
       document.getElementById('targetMarker').style.left = markerPct + '%';
 
       const greenPct = Math.min(markerPct, (totals.kcal / maxScale) * 100);
-      const overPct = totals.kcal > targetKcal
-        ? Math.min(100 - markerPct, ((totals.kcal - targetKcal) / maxScale) * 100)
-        : 0;
+      const overPct = totals.kcal > targetKcal ? Math.min(100 - markerPct, ((totals.kcal - targetKcal) / maxScale) * 100) : 0;
 
       document.getElementById('barGreen').style.width = greenPct + '%';
       document.getElementById('barOver').style.width = overPct + '%';
 
-      document.getElementById('valCarb').textContent = Math.round(totals.carb);
-      document.getElementById('valFat').textContent = Math.round(totals.fat);
       document.getElementById('valProt').textContent = Number(totals.prot.toFixed(1));
-      document.getElementById('goalCarb').textContent = `/${goalCarb} g`;
-      document.getElementById('goalFat').textContent = `/${goalFat} g`;
-      document.getElementById('goalProt').textContent = goalProt; document.getElementById('barProt').style.width = Math.min(100, (totals.prot / goalProt) * 100) + '%';
-
-      const calFromMacros = (totals.carb * 4) + (totals.fat * 9) + (totals.prot * 4);
-      if (calFromMacros > 0) {
-        const pC = Math.round(((totals.carb * 4) / calFromMacros) * 100);
-        const pF = Math.round(((totals.fat * 9) / calFromMacros) * 100);
-        const pP = Math.max(0, 100 - pC - pF);
-        document.getElementById('pctCarb').textContent = pC + '%';
-        document.getElementById('pctFat').textContent = pF + '%';
-        document.getElementById('pctProt').textContent = pP + '%';
-        document.getElementById('segRealCarb').style.width = pC + '%';
-        document.getElementById('segRealFat').style.width = pF + '%';
-        document.getElementById('segRealProt').style.width = pP + '%';
-      } else {
-        document.getElementById('pctCarb').textContent = '0%';
-        document.getElementById('pctFat').textContent = '0%';
-        document.getElementById('pctProt').textContent = '0%';
-        document.getElementById('segRealCarb').style.width = '34%';
-        document.getElementById('segRealFat').style.width = '33%';
-        document.getElementById('segRealProt').style.width = '33%';
-      }
+      document.getElementById('goalProt').textContent = goalProt;
+      document.getElementById('barProt').style.width = Math.min(100, (totals.prot / goalProt) * 100) + '%';
 
       const listEl = document.getElementById('mealList');
       listEl.innerHTML = data.meals.length === 0
@@ -1094,7 +646,7 @@
           <div class="meal-item">
             <div class="meal-info">
               <h4>${m.name}</h4>
-              <p>C: ${m.carb}g • G: ${m.fat}g • P: ${m.prot}g</p>
+              <p>Proteína: ${m.prot || 0}g</p>
             </div>
             <div class="meal-right">
               <span class="meal-kcal">${m.kcal} kcal</span>
@@ -1106,7 +658,11 @@
 
     seedHistoryOnce();
     render();
+
+    window.addEventListener('load', () => {
+      initGoogleAuth();
+      if (localStorage.getItem('fit_connected') === 'true') syncGoogleFit(false);
+    });
   </script>
 </body>
 </html>
-
