@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#000000" />
   <link rel="manifest" href="manifest.json" />
   <title>Refeição & Déficit</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-canvas: #000000;
@@ -140,7 +139,11 @@
             <span class="activity-title" id="stepsTitle">👟 Passos: 0 (+0 kcal)</span>
             <span class="activity-sub" id="stepsBreakdown">Base parada: 2.750 kcal • 0,055 kcal/passo</span>
           </div>
-          <button class="fit-btn" id="btnSyncFit" onclick="syncGoogleFit(true)">Conectar Fit</button>
+          <div class="workout-controls">
+            <input type="number" inputmode="numeric" id="inSteps" class="workout-input" placeholder="0" min="0" step="100" />
+            <button class="tdee-btn" style="background: var(--accent-blue); color: #fff; border: none;" onclick="saveSteps()">OK</button>
+            <button class="tdee-btn" onclick="clearSteps()" title="Zerar passos">✕</button>
+          </div>
         </div>
         <div class="activity-row" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
           <div class="activity-info">
@@ -235,9 +238,11 @@
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
-    const GOOGLE_CLIENT_ID = '900418201300-srspgrnha8n1pv17hvcg9mibe9vg34j1.apps.googleusercontent.com';
-    const FIT_SCOPE = 'https://www.googleapis.com/auth/fitness.activity.read';
-    const KCAL_PER_STEP = 0.055;
+    function getKcalPerStep() {
+      const weights = JSON.parse(localStorage.getItem('oneui_weights') || '[]');
+      const w = weights.length > 0 && Number(weights[0].weight) > 0 ? Number(weights[0].weight) : 135.5;
+      return w * 0.00048;
+    }
 
     const HISTORICAL_SEED = {
       '2026-12-09': { isSunday: false, fixedTdee: 2990, meals: [{ id: 1733770001, name: 'Registro consolidado (09/12)', kcal: 2490, carb: 260, fat: 85, prot: 100 }] },
@@ -314,7 +319,7 @@
 
     function computeDayTdee(data, cfg) {
       if (typeof data.fixedTdee === 'number') return data.fixedTdee;
-      const stepsKcal = Math.round((data.steps || 0) * KCAL_PER_STEP);
+      const stepsKcal = Math.round((data.steps || 0) * getKcalPerStep());
       const workoutKcal = Math.round(data.workoutKcal || 0);
       return cfg.baseTdee + stepsKcal + workoutKcal;
     }
@@ -326,13 +331,11 @@
     function changeDate(delta) {
       currentOffset += delta;
       render();
-      if (localStorage.getItem('fit_connected') === 'true') syncGoogleFit(false);
     }
 
     function goToday() {
       currentOffset = 0;
       render();
-      if (localStorage.getItem('fit_connected') === 'true') syncGoogleFit(false);
     }
 
     function toggleDayMode() {
@@ -364,81 +367,25 @@
       render();
     }
 
-    function initGoogleAuth() {
-      if (window.google && google.accounts && google.accounts.oauth2 && !tokenClient) {
-        tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: GOOGLE_CLIENT_ID,
-          scope: FIT_SCOPE,
-          callback: async (tokenResponse) => {
-            if (tokenResponse && tokenResponse.access_token) {
-              localStorage.setItem('fit_access_token', tokenResponse.access_token);
-              localStorage.setItem('fit_token_exp', String(Date.now() + (tokenResponse.expires_in - 60) * 1000));
-              localStorage.setItem('fit_connected', 'true');
-              await fetchStepsForCurrentDate(tokenResponse.access_token);
-            }
-          }
-        });
-      }
-    }
-
-    function syncGoogleFit(interactive) {
-      initGoogleAuth();
-      const savedToken = localStorage.getItem('fit_access_token');
-      const exp = Number(localStorage.getItem('fit_token_exp') || 0);
-      if (savedToken && Date.now() < exp) {
-        fetchStepsForCurrentDate(savedToken);
-        return;
-      }
-      if (tokenClient) {
-        tokenClient.requestAccessToken({ prompt: interactive ? 'consent' : '' });
-      } else if (interactive) {
-        alert('Carregando serviços do Google. Tente tocar novamente em 2 segundos.');
-      }
-    }
-
-    async function fetchStepsForCurrentDate(accessToken) {
-      const btn = document.getElementById('btnSyncFit');
-      btn.textContent = 'Sincronizando...';
+    function saveSteps() {
+      const val = Number(document.getElementById('inSteps').value);
+      if (isNaN(val) || val < 0) return;
       const key = getDateKey(currentOffset);
-      const start = new Date(key + 'T00:00:00');
-      const end = new Date(key + 'T23:59:59');
-      try {
-        const res = await fetch('https://www.googleapis.com/fitness/v1/users/me/dataset:aggregate', {
-          method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            aggregateBy: [{ dataSourceId: 'derived:com.google.step_count.delta:com.google.android.gms:estimated_steps' }],
-            bucketByTime: { durationMillis: 86400000 },
-            startTimeMillis: start.getTime(),
-            endTimeMillis: end.getTime()
-          })
-        });
-        if (res.status === 401) {
-          localStorage.removeItem('fit_access_token');
-          btn.textContent = 'Conectar Fit';
-          btn.classList.remove('connected');
-          return;
-        }
-        const json = await res.json();
-        let steps = 0;
-        if (json.bucket && json.bucket.length > 0) {
-          json.bucket.forEach(b => {
-            (b.dataset || []).forEach(ds => {
-              (ds.point || []).forEach(pt => {
-                (pt.value || []).forEach(v => { if (v.intVal) steps += v.intVal; });
-              });
-            });
-          });
-        }
-        const data = getDayData(key);
-        if (typeof data.fixedTdee !== 'number') {
-          data.steps = steps;
-          saveDayData(key, data);
-        }
-        render();
-      } catch (err) {
-        btn.textContent = 'Erro Sync';
-      }
+      const data = getDayData(key);
+      delete data.fixedTdee;
+      data.steps = Math.round(val);
+      saveDayData(key, data);
+      render();
+    }
+
+    function clearSteps() {
+      const key = getDateKey(currentOffset);
+      const data = getDayData(key);
+      delete data.fixedTdee;
+      data.steps = 0;
+      saveDayData(key, data);
+      document.getElementById('inSteps').value = '';
+      render();
     }
 
     function addPreset(name, kcal, carb, fat, prot) {
@@ -583,7 +530,7 @@
       }, { kcal: 0, prot: 0 });
 
       const tdee = computeDayTdee(data, cfg);
-      const stepsKcal = Math.round((data.steps || 0) * KCAL_PER_STEP);
+      const stepsKcal = Math.round((data.steps || 0) * getKcalPerStep());
       const workoutKcal = Math.round(data.workoutKcal || 0);
       const netBalance = totals.kcal - tdee;
 
@@ -600,14 +547,7 @@
 
       document.getElementById('inWorkoutKcal').value = workoutKcal > 0 ? workoutKcal : '';
 
-      const fitBtn = document.getElementById('btnSyncFit');
-      if (localStorage.getItem('fit_connected') === 'true') {
-        fitBtn.textContent = '↻ Sincronizar';
-        fitBtn.classList.add('connected');
-      } else {
-        fitBtn.textContent = 'Conectar Fit';
-        fitBtn.classList.remove('connected');
-      }
+      document.getElementById('inSteps').value = (data.steps || 0) > 0 ? data.steps : '';
 
       const netEl = document.getElementById('netDeficitVal');
       const sign = netBalance > 0 ? '+' : '';
@@ -659,10 +599,7 @@
     seedHistoryOnce();
     render();
 
-    window.addEventListener('load', () => {
-      initGoogleAuth();
-      if (localStorage.getItem('fit_connected') === 'true') syncGoogleFit(false);
-    });
+
   </script>
 </body>
 </html>
