@@ -512,6 +512,14 @@
     .nav-icon {
       font-size: 18px;
     }
+    .period-toggle { display: grid; grid-template-columns: 1fr 1fr; background: #1F1F22; border-radius: 12px; padding: 3px; margin-bottom: 14px; border: 1px solid #2C2C2E; }
+    .period-btn { background: none; border: none; color: #8E8E93; padding: 8px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .period-btn.active { background: #262629; color: #FFFFFF; }
+    .history-table { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; padding-top: 10px; border-top: 1px solid #2C2C2E; margin-top: 10px; }
+    .history-row { display: flex; justify-content: space-between; align-items: center; background: #1F1F22; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+    .history-row-date { font-weight: 600; }
+    .history-row-sub { font-size: 11px; color: #8E8E93; }
+    .history-row-vals { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -632,23 +640,32 @@
       <div class="header-title">Evolução & Config</div>
     </div>
 
-    <!-- Resumo 7 dias -->
+    <!-- Resumo por Ciclo -->
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Resumo (Últimos 7 dias)</div>
+        <div class="card-title" id="periodTitle">Resumo (Últimos 7 dias)</div>
         <div class="card-subtitle" id="weekAvgLabel">Média: 0 kcal</div>
       </div>
-      <div class="balance-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 10px;">
+      <div class="period-toggle">
+        <button class="period-btn active" id="btnPeriod7" onclick="setEvolutionPeriod(7)">Últimos 7 dias</button>
+        <button class="period-btn" id="btnPeriod30" onclick="setEvolutionPeriod(30)">Ciclo de 30 dias</button>
+      </div>
+      <div class="balance-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 10px;">
         <div class="balance-box">
-          <div class="balance-label">Déficit Acumulado (7d)</div>
-          <div class="balance-val" id="weekDeficitTotal" style="color: var(--accent-green);">0 <span>kcal</span></div>
+          <div class="balance-label">Déficit Total</div>
+          <div class="balance-val" id="weekDeficitTotal" style="color: var(--accent-green); font-size: 15px;">0 <span>kcal</span></div>
         </div>
         <div class="balance-box">
-          <div class="balance-label">Gordura Est. Perdida</div>
-          <div class="balance-val" id="weekFatLoss" style="color: var(--accent-blue);">0,0 <span>kg</span></div>
+          <div class="balance-label">Gordura Est.</div>
+          <div class="balance-val" id="weekFatLoss" style="color: var(--accent-blue); font-size: 15px;">0,00 <span>kg</span></div>
+        </div>
+        <div class="balance-box">
+          <div class="balance-label">Média Prot.</div>
+          <div class="balance-val" id="weekAvgProt" style="color: #FFD60A; font-size: 15px;">0 <span>g/d</span></div>
         </div>
       </div>
-      <div class="week-bars" id="weekBars"></div>
+      <div class="week-bars" id="weekBars" style="gap: 4px;"></div>
+      <div class="history-table" id="historyTable"></div>
     </div>
 
     <!-- Registro de Peso -->
@@ -779,6 +796,8 @@
     }
 
     let currentOffset = 0;
+    let evolutionPeriodDays = 7;
+    function setEvolutionPeriod(days) { evolutionPeriodDays = days; document.getElementById('btnPeriod7').classList.toggle('active', days === 7); document.getElementById('btnPeriod30').classList.toggle('active', days === 30); renderEvolution(); }
 
     function getDateKey(offset) {
       const d = new Date();
@@ -924,51 +943,60 @@
       document.getElementById('cfgTdee').value = cfg.tdee;
       document.getElementById('cfgSunKcal').value = cfg.sunKcal;
 
-      // Últimos 7 dias
-      let totalKcal7 = 0;
-      let totalDeficit7 = 0;
-      let daysWithData = 0;
-      const barsEl = document.getElementById('weekBars');
-      barsEl.innerHTML = '';
+      const N = evolutionPeriodDays;
+      document.getElementById('periodTitle').textContent = N === 7 ? 'Resumo (Últimos 7 dias)' : 'Resumo (Ciclo de 30 dias)';
 
-      for (let i = -6; i <= 0; i++) {
+      let totalKcal = 0, totalProt = 0, totalDeficit = 0, daysWithData = 0;
+      const barsEl = document.getElementById('weekBars');
+      const tableEl = document.getElementById('historyTable');
+      barsEl.innerHTML = '';
+      const rowsHtml = [];
+
+      for (let i = -(N - 1); i <= 0; i++) {
         const k = getDateKey(i);
         const d = getDayData(k);
         const sumK = d.meals.reduce((a, m) => a + m.kcal, 0);
+        const sumP = d.meals.reduce((a, m) => a + (m.prot || 0), 0);
+        const dayTdee = d.tdee || cfg.tdee;
+        const net = sumK - dayTdee;
+
         if (sumK > 0) {
-          totalKcal7 += sumK;
-          totalDeficit7 += (sumK - (d.tdee || cfg.tdee));
+          totalKcal += sumK;
+          totalProt += sumP;
+          totalDeficit += net;
           daysWithData++;
         }
+
         const pct = Math.min(100, Math.round((sumK / 2600) * 100));
-        const color = sumK > cfg.kcal ? 'var(--accent-orange)' : 'var(--accent-green)';
-        const label = k.slice(8, 10) + '/' + k.slice(5, 7);
-        barsEl.innerHTML += `
-          <div class="week-col">
-            <div class="week-bar-bg">
-              <div class="week-bar-fill" style="height:${pct}%; background:${color};"></div>
-            </div>
-            <div class="week-day">${label}</div>
-          </div>
-        `;
+        const dayTarget = d.isSunday ? cfg.sunKcal : cfg.kcal;
+        const color = sumK > dayTarget ? 'var(--accent-orange)' : 'var(--accent-green)';
+        const shortDate = k.slice(8, 10) + '/' + k.slice(5, 7);
+
+        barsEl.innerHTML += `<div class="week-col"><div class="week-bar-bg"><div class="week-bar-fill" style="height:${pct}%; background:${color};"></div></div>${N === 7 ? `<div class="week-day">${shortDate}</div>` : ''}</div>`;
+
+        if (sumK > 0 || i >= -7) {
+          const dtObj = new Date(k + 'T12:00:00');
+          const wd = dtObj.toLocaleDateString('pt-BR', { weekday: 'short' });
+          const dayLabel = i === 0 ? `Hoje (${shortDate})` : i === -1 ? `Ontem (${shortDate})` : `${wd}, ${shortDate}`;
+          const netText = sumK > 0 ? `${net > 0 ? '+' : ''}${Math.round(net)} kcal` : '—';
+          const netColor = sumK === 0 ? 'var(--text-muted)' : (net <= 0 ? 'var(--accent-green)' : 'var(--accent-red)');
+
+          rowsHtml.unshift(`<div class="history-row"><div><div class="history-row-date">${dayLabel}</div><div class="history-row-sub">${sumK > 0 ? `${Number(sumP.toFixed(1))}g prot • Gasto ${dayTdee}` : 'Sem registro'}</div></div><div class="history-row-vals"><div style="color: var(--text-primary);">${Math.round(sumK)} kcal</div><div style="font-size: 11px; color: ${netColor};">${netText}</div></div></div>`);
+        }
       }
 
-      const avg = daysWithData ? Math.round(totalKcal7 / daysWithData) : 0;
-      document.getElementById('weekAvgLabel').textContent = `Média: ${avg.toLocaleString('pt-BR')} kcal`;
-      document.getElementById('weekDeficitTotal').innerHTML = `${totalDeficit7.toLocaleString('pt-BR')} <span>kcal</span>`;
-      const fatKg = Math.abs(totalDeficit7 / 7700).toFixed(2).replace('.', ',');
-      document.getElementById('weekFatLoss').innerHTML = `-${fatKg} <span>kg</span>`;
+      tableEl.innerHTML = rowsHtml.join('');
 
-      // Histórico de peso
+      const avgK = daysWithData ? Math.round(totalKcal / daysWithData) : 0;
+      const avgP = daysWithData ? Math.round(totalProt / daysWithData) : 0;
+      document.getElementById('weekAvgLabel').textContent = `Média: ${avgK.toLocaleString('pt-BR')} kcal`;
+      document.getElementById('weekDeficitTotal').innerHTML = `${Math.round(totalDeficit).toLocaleString('pt-BR')} <span>kcal</span>`;
+      document.getElementById('weekFatLoss').innerHTML = `-${Math.abs(totalDeficit / 7700).toFixed(2).replace('.', ',')} <span>kg</span>`;
+      document.getElementById('weekAvgProt').innerHTML = `${avgP} <span>g/d</span>`;
+
       const weights = JSON.parse(localStorage.getItem('oneui_weights') || '[]');
-      if (weights.length > 0) {
-        document.getElementById('currentWeightBadge').textContent = weights[0].weight.toFixed(1).replace('.', ',') + ' kg';
-      }
-      document.getElementById('weightHistoryList').innerHTML = weights.map(w => `
-        <div class="meal-item">
-          <div class="meal-info"><h4>${w.weight.toFixed(1).replace('.', ',')} kg</h4><p>${w.date.split('-').reverse().join('/')}</p></div>
-        </div>
-      `).join('');
+      if (weights.length > 0) document.getElementById('currentWeightBadge').textContent = weights[0].weight.toFixed(1).replace('.', ',') + ' kg';
+      document.getElementById('weightHistoryList').innerHTML = weights.map(w => `<div class="meal-item"><div class="meal-info"><h4>${w.weight.toFixed(1).replace('.', ',')} kg</h4><p>${w.date.split('-').reverse().join('/')}</p></div></div>`).join('');
     }
 
     function render() {
