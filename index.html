@@ -386,7 +386,7 @@
     /* Formulário Avulso */
     .add-form {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-columns: 2.2fr 1fr 1fr;
       gap: 8px;
       margin-top: 14px;
       padding-top: 14px;
@@ -573,55 +573,12 @@
       </div>
     </div>
 
-    <!-- Card 2: Macros -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Infor. nutric.</div>
+        <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+        <div class="card-title">Meta de Proteína</div>
+        <div style="font-size:24px;font-weight:800;color:#FFD60A;"><span id="valProt">0</span> <span style="font-size:14px;color:#8E8E93;">/ <span id="goalProt">160</span> g</span></div>
       </div>
-
-      <div class="macro-grid">
-        <div class="macro-box">
-          <div class="macro-label" style="color: var(--macro-carb);">Carboidr.</div>
-          <div class="macro-val"><span id="valCarb" style="font-size:20px;font-weight:800;">0</span><span> g</span></div>
-          <div class="macro-goal" id="goalCarb">/195 g</div>
-        </div>
-        <div class="macro-box">
-          <div class="macro-label" style="color: var(--macro-fat);">Gord.</div>
-          <div class="macro-val"><span id="valFat" style="font-size:20px;font-weight:800;">0</span><span> g</span></div>
-          <div class="macro-goal" id="goalFat">/58 g</div>
-        </div>
-        <div class="macro-box">
-          <div class="macro-label" style="color: var(--macro-prot);">Proteína</div>
-          <div class="macro-val"><span id="valProt" style="font-size:20px;font-weight:800;">0</span><span> g</span></div>
-          <div class="macro-goal" id="goalProt">/160 g</div>
-        </div>
-      </div>
-
-      <div class="ratio-section">
-        <div>Real</div>
-        <div class="ratio-numbers">
-          <span style="color: var(--macro-carb);" id="pctCarb">0%</span>
-          <span style="color: var(--macro-fat);" id="pctFat">0%</span>
-          <span style="color: var(--macro-prot);" id="pctProt">0%</span>
-        </div>
-        <div class="segmented-bar" style="margin-bottom: 10px;">
-          <div class="seg-carb" id="segRealCarb" style="width: 34%;"></div>
-          <div class="seg-fat" id="segRealFat" style="width: 33%;"></div>
-          <div class="seg-prot" id="segRealProt" style="width: 33%;"></div>
-        </div>
-
-        <div class="segmented-bar">
-          <div class="seg-carb" style="width: 40%;"></div>
-          <div class="seg-fat" style="width: 25%;"></div>
-          <div class="seg-prot" style="width: 35%;"></div>
-        </div>
-        <div class="ratio-numbers">
-          <span style="color: var(--macro-carb);">40%</span>
-          <span style="color: var(--macro-fat);">25%</span>
-          <span style="color: var(--macro-prot);">35%</span>
-        </div>
-        <div>Recomendados</div>
-      </div>
+      <div class="progress-track"><div id="barProt" style="height:100%;background:#FFD60A;width:0%;transition:width 0.3s;"></div></div>
     </div>
 
     <!-- Card 3: Atalhos & Refeições -->
@@ -664,11 +621,7 @@
         <input type="text" id="inName" placeholder="Item avulso" required />
         <input type="number" id="inKcal" placeholder="kcal" required />
         <input type="number" id="inProt" step="0.1" placeholder="Prot (g)" required />
-        <div class="add-form-row2">
-          <input type="number" id="inCarb" placeholder="Carb (g)" value="0" />
-          <input type="number" id="inFat" placeholder="Gord (g)" value="0" />
-          <button type="submit" class="btn-add">+ Lançar</button>
-        </div>
+        <button type="submit" class="btn-add" style="grid-column: 1 / -1;">+ Lançar Item</button>
       </form>
     </div>
   </div>
@@ -1084,7 +1037,7 @@
       document.getElementById('valProt').textContent = Number(totals.prot.toFixed(1));
       document.getElementById('goalCarb').textContent = `/${goalCarb} g`;
       document.getElementById('goalFat').textContent = `/${goalFat} g`;
-      document.getElementById('goalProt').textContent = `/${goalProt} g`;
+      document.getElementById('goalProt').textContent = goalProt; document.getElementById('barProt').style.width = Math.min(100, (totals.prot / goalProt) * 100) + '%';
 
       const calFromMacros = (totals.carb * 4) + (totals.fat * 9) + (totals.prot * 4);
       if (calFromMacros > 0) {
